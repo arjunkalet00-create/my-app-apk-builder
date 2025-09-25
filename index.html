@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium APK Builder</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body{background:#0f0f17;}
+  .hidden{display:none;}
+
+  /* ======== PREMIUM BUTTON STYLE ======== */
+  .btn-premium{
+    position:relative;
+    padding:0.9rem 2.5rem;
+    border-radius:50px;
+    font-weight:700;
+    letter-spacing:1px;
+    color:#fff;
+    background:linear-gradient(135deg,#7c3aed,#4f46e5,#0ea5e9);
+    background-size:300% 300%;
+    box-shadow:0 0 15px rgba(124,58,237,.6);
+    transition:all .4s ease;
+    overflow:hidden;
+  }
+  .btn-premium:hover{
+    background-position:100% 0;
+    transform:scale(1.07);
+    box-shadow:0 0 25px rgba(124,58,237,.9);
+  }
+
+  /* File Inputs */
+  .filebox::-webkit-file-upload-button,
+  .iconbox::-webkit-file-upload-button{visibility:hidden;}
+  .filebox::before{
+    content:"Select ZIP File";
+    @apply btn-premium;
+  }
+  .iconbox::before{
+    content:"Upload PNG Icon";
+    @apply btn-premium;
+  }
+</style>
+</head>
+<body class="text-gray-200 font-sans">
+
+<!-- STEP 1 -->
+<section id="step1" class="min-h-screen flex flex-col items-center justify-center text-center space-y-10">
+  <h1 class="text-5xl font-extrabold bg-gradient-to-r from-purple-400 to-indigo-400 bg-clip-text text-transparent">
+     Premium APK Builder
+  </h1>
+  <button id="startBtn" class="btn-premium text-xl">  FREE START BUILD</button>
+</section>
+
+<!-- STEP 2 -->
+<section id="step2" class="hidden min-h-screen flex flex-col items-center justify-center text-center space-y-8">
+  <h2 class="text-3xl font-bold text-indigo-400">Upload Project & Details</h2>
+
+  <!-- ZIP Upload -->
+  <input type="file" id="zipUpload" accept=".zip"
+    class="filebox text-sm text-gray-300 cursor-pointer" />
+  <p id="zipError" class="text-red-400 mt-2 hidden">⚠️ Only .zip file allowed!</p>
+
+  <div class="flex flex-col space-y-4 w-72">
+    <input id="appName" type="text" placeholder="App Name"
+      class="px-4 py-3 rounded-xl bg-gray-800 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+    <input id="version" type="text" placeholder="Version (e.g. 1.0.0)"
+      class="px-4 py-3 rounded-xl bg-gray-800 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-500" />
+
+    <!-- PNG Icon Upload -->
+    <input type="file" id="iconUpload" accept="image/png"
+      class="iconbox text-sm text-gray-300 cursor-pointer" />
+    <p id="iconError" class="text-red-400 mt-1 hidden">  Only PNG images allowed!</p>
+    <img id="iconPreview" src="" class="mx-auto mt-2 w-24 h-24 object-cover rounded-2xl hidden">
+  </div>
+
+  <button id="toPermBtn" class="btn-premium text-lg">Next  </button>
+</section>
+
+<!-- STEP 3 -->
+<section id="step3" class="hidden min-h-screen flex flex-col items-center justify-center text-center space-y-8">
+  <h2 class="text-3xl font-bold text-indigo-400">Select Permissions</h2>
+
+  <div id="permList" class="grid grid-cols-2 gap-3 max-h-64 overflow-y-auto w-80 text-left p-3 border border-gray-700 rounded-xl bg-gray-900"></div>
+
+  <div class="flex space-x-6">
+    <button id="maxPermBtn" class="btn-premium text-sm">MAX</button>
+    <button id="buildBtn" class="btn-premium text-sm">Build APK</button>
+  </div>
+</section>
+
+<!-- STEP 4 -->
+<section id="step4" class="hidden min-h-screen flex flex-col items-center justify-center text-center space-y-10">
+  <h2 class="text-3xl font-bold text-indigo-400">Building Your APK…</h2>
+  <p id="buildStatus" class="text-lg text-gray-300">Approx 20 seconds</p>
+  <div class="animate-spin rounded-full h-20 w-20 border-4 border-purple-500 border-t-transparent"></div>
+  <a id="downloadLink" href="#" download class="hidden btn-premium text-xl">  Download APK</a>
+</section>
+
+<script>
+const steps=['step1','step2','step3','step4'];
+function show(s){steps.forEach(x=>document.getElementById(x).classList.add('hidden'));
+document.getElementById(s).classList.remove('hidden');}
+document.getElementById('startBtn').onclick=()=>show('step2');
+
+const zipInput=document.getElementById('zipUpload');
+const zipError=document.getElementById('zipError');
+zipInput.addEventListener('change',()=>{
+ if(zipInput.files.length){
+   const f=zipInput.files[0];
+   if(!f.name.toLowerCase().endsWith('.zip')){
+     zipError.classList.remove('hidden');zipInput.value="";
+   }else zipError.classList.add('hidden');
+ }});
+
+const iconInput=document.getElementById('iconUpload');
+const iconError=document.getElementById('iconError');
+iconInput.addEventListener('change',()=>{
+ if(iconInput.files.length){
+   const f=iconInput.files[0];
+   if(!f.name.toLowerCase().endsWith('.png')){
+     iconError.classList.remove('hidden');iconInput.value="";
+     document.getElementById('iconPreview').classList.add('hidden');
+   }else{
+     iconError.classList.add('hidden');
+     const r=new FileReader();
+     r.onload=()=>{
+       const img=document.getElementById('iconPreview');
+       img.src=r.result;img.classList.remove('hidden');
+     };
+     r.readAsDataURL(f);
+   }
+ }});
+
+document.getElementById('toPermBtn').onclick=()=>{
+ if(!zipInput.files.length){zipError.textContent="  Please upload a .zip file first!";zipError.classList.remove('hidden');return;}
+ if(!iconInput.files.length){iconError.textContent="  Please upload a PNG icon!";iconError.classList.remove('hidden');return;}
+ show('step3');
+};
+
+const perms=["Camera","Storage","Location","Internet","Bluetooth","Contacts","SMS","Phone","Microphone","Calendar","Sensors","WiFi","Zoom Disable"];
+const list=document.getElementById('permList');
+function renderList(){
+ list.innerHTML="";
+ perms.forEach(p=>{
+   const label=document.createElement('label');
+   label.className="flex items-center space-x-2";
+   label.innerHTML=`<input type="checkbox" value="${p}" class="w-4 h-4 text-purple-500"> <span>${p}</span>`;
+   list.appendChild(label);
+ });
+}
+renderList();
+
+document.getElementById('maxPermBtn').onclick=()=>{
+ list.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.checked=true);
+};
+
+function updateZoom(){
+ const zoomDisable=[...list.querySelectorAll('input[type=checkbox]')]
+   .find(cb=>cb.value==="Zoom Disable")?.checked;
+ let meta=document.querySelector('meta[name=viewport]');
+ if(zoomDisable){
+   meta.setAttribute("content","width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no");
+ }else{
+   meta.setAttribute("content","width=device-width, initial-scale=1.0");
+ }
+}
+list.addEventListener('change',updateZoom);
+
+document.getElementById('buildBtn').onclick=()=>{
+ show('step4');
+ let t=20;
+ const status=document.getElementById('buildStatus');
+ const link=document.getElementById('downloadLink');
+ const timer=setInterval(()=>{
+   status.textContent=`Building… ${t} sec left`;
+   if(t--<=0){
+     clearInterval(timer);
+     status.textContent="  Build Complete!";
+     link.classList.remove('hidden');
+     link.href="#"; // Replace with backend APK URL
+   }
+ },1000);
+};
+</script>
+
+</body>
+</html>
